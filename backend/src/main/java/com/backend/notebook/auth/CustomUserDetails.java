@@ -39,7 +39,7 @@ public class CustomUserDetails implements UserDetails {
 
     @Override
     public boolean isAccountNonLocked() {
-        return "ACTIVE".equals(user.getStatus());
+        return user.getStatus() == User.UserStatus.ACTIVE;
     }
 
     @Override
@@ -49,7 +49,7 @@ public class CustomUserDetails implements UserDetails {
 
     @Override
     public boolean isEnabled() {
-        return "ACTIVE".equals(user.getStatus());
+        return user.getStatus() == User.UserStatus.ACTIVE;
     }
 
     @Override
