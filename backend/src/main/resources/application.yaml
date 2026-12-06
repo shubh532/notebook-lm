@@ -1,0 +1,33 @@
+server:
+  port: 8080
+
+spring:
+  application:
+    name: notebook
+
+  datasource:
+    url: ${DB_URL}
+    username: ${DB_USERNAME}
+    password: ${DB_PASSWORD}
+
+  jpa:
+    hibernate:
+      ddl-auto: update
+    show-sql: false
+    properties:
+      hibernate:
+        format_sql: true
+        jdbc:
+          time_zone: UTC
+
+app:
+  security:
+    jwt:
+      secret: ${JWT_SECRET}
+      issuer: notebook-lm
+      access-token-ttl: 15m
+      refresh-token-ttl: 7d
+
+    cookie:
+      secure: false
+      same-site: Lax
