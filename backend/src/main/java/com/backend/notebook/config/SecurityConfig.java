@@ -86,7 +86,10 @@ public class SecurityConfig {
                                 HttpMethod.POST,
                                 "/api/v1/auth/register",
                                 "/api/v1/auth/login",
-                                "/api/v1/auth/refresh"
+                                "/api/v1/auth/refresh",
+                                // Must work with an expired access token.
+                                // CSRF protection still applies.
+                                "/api/v1/auth/logout"
                         ).permitAll()
 
                         // Everything else requires authentication.
