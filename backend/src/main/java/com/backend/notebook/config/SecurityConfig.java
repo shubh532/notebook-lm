@@ -3,7 +3,7 @@ package com.backend.notebook.config;
 
 import java.util.List;
 
-import com.backend.notebook.auth.CookieBearerTokenResolver;
+import com.backend.notebook.auth.jwt.CookieBearerTokenResolver;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpMethod;

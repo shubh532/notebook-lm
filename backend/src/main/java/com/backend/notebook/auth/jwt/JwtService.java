@@ -1,5 +1,5 @@
 
-package com.backend.notebook.auth;
+package com.backend.notebook.auth.jwt;
 
 import java.time.Instant;
 import java.util.UUID;
