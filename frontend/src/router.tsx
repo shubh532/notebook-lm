@@ -1,11 +1,13 @@
 import { createBrowserRouter, Navigate } from 'react-router-dom'
 import AppLayout from './layouts/AppLayout'
 import AuthLayout from './layouts/AuthLayout'
-import HomePage from './pages/HomePage'
+import HomePage from './features/notebooks/pages/HomePage'
+import NotebookPage from './features/notebooks/pages/NotebookPage'
+import ComingSoonPage from './pages/ComingSoonPage'
 import LoginPage from './pages/LoginPage'
+import RegisterPage from './pages/RegisterPage'
 import GuestRoute from './routes/GuestRoute'
 import ProtectedRoute from './routes/ProtectedRoute'
-import RegisterPage from './pages/RegisterPage'
 
 export const router = createBrowserRouter([
   {
@@ -25,7 +27,16 @@ export const router = createBrowserRouter([
     children: [
       {
         element: <AppLayout />,
-        children: [{ path: '/', element: <HomePage /> }],
+        children: [
+          { path: '/', element: <HomePage view="home" /> },
+          { path: '/notebooks', element: <HomePage view="all" /> },
+          { path: '/recent', element: <HomePage view="recent" /> },
+          { path: '/starred', element: <HomePage view="starred" /> },
+          { path: '/notebooks/:notebookId', element: <NotebookPage /> },
+          { path: '/trash', element: <ComingSoonPage title="Trash" /> },
+          { path: '/settings', element: <ComingSoonPage title="Settings" /> },
+          { path: '/profile', element: <ComingSoonPage title="My Profile" /> },
+        ],
       },
     ],
   },

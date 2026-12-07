@@ -3,7 +3,7 @@ import { cx } from './cx'
 import styles from './Button.module.css'
 
 type ButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & {
-  variant?: 'primary' | 'ghost'
+  variant?: 'primary' | 'ghost' | 'danger'
   loading?: boolean
   fullWidth?: boolean
 }

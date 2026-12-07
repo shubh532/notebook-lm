@@ -1,0 +1,224 @@
+.overlay {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-overlay);
+  background: rgba(0, 0, 0, 0.55);
+}
+
+.sidebar {
+  position: fixed;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  z-index: var(--z-sidebar);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  width: min(86vw, var(--sidebar-width));
+  padding: var(--space-4);
+  background: var(--color-surface);
+  border-right: 1px solid var(--color-border);
+  transform: translateX(-100%);
+  transition: transform 200ms ease, width 200ms ease;
+}
+
+.open {
+  transform: none;
+}
+
+.top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  min-height: 2.5rem;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-width: 0;
+  color: var(--color-text);
+  font-weight: 750;
+  letter-spacing: -0.01em;
+}
+
+.brand:hover {
+  color: var(--color-text);
+  text-decoration: none;
+}
+
+.logo {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 2.25rem;
+  height: 2.25rem;
+  border-radius: var(--radius-md);
+  background: var(--color-accent);
+  color: var(--color-text-on-accent);
+}
+
+.brandName {
+  white-space: nowrap;
+}
+
+.collapseToggle {
+  display: none;
+}
+
+.closeButton {
+  display: inline-flex;
+}
+
+.newButton {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  padding: var(--space-3);
+  background: var(--color-accent);
+  border: none;
+  border-radius: var(--radius-md);
+  color: var(--color-text-on-accent);
+  font-weight: 650;
+  cursor: pointer;
+  transition: background var(--transition);
+}
+
+.newButton:hover {
+  background: var(--color-accent-hover);
+}
+
+.newButton:active {
+  background: var(--color-accent-active);
+}
+
+.nav {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--space-1);
+  overflow-y: auto;
+}
+
+.link {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-3);
+  border-radius: var(--radius-md);
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  transition: background var(--transition), color var(--transition);
+}
+
+.link:hover {
+  background: var(--color-surface-hover);
+  color: var(--color-text);
+  text-decoration: none;
+}
+
+.active,
+.active:hover {
+  background: var(--color-accent-soft);
+  color: var(--color-accent);
+}
+
+.label {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.profile {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-3);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  color: var(--color-text);
+}
+
+.profile:hover {
+  background: var(--color-surface-hover);
+  color: var(--color-text);
+  text-decoration: none;
+}
+
+.profileText {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.profileName {
+  overflow: hidden;
+  font-size: var(--text-sm);
+  font-weight: 650;
+  text-overflow: ellipsis;
+}
+
+.profileEmail {
+  overflow: hidden;
+  color: var(--color-text-muted);
+  font-size: 0.75rem;
+  text-overflow: ellipsis;
+}
+
+@media (min-width: 768px) {
+  .overlay {
+    display: none;
+  }
+
+  .sidebar {
+    position: sticky;
+    height: 100vh;
+    flex-shrink: 0;
+    width: var(--sidebar-width);
+    transform: none;
+  }
+
+  .collapseToggle {
+    display: inline-flex;
+  }
+
+  .closeButton {
+    display: none;
+  }
+
+  .collapsed {
+    width: var(--sidebar-width-collapsed);
+    align-items: center;
+  }
+
+  .collapsed .top {
+    flex-direction: column;
+    gap: var(--space-3);
+  }
+
+  .collapsed .brandName,
+  .collapsed .label {
+    display: none;
+  }
+
+  .collapsed .newButton,
+  .collapsed .link,
+  .collapsed .profile {
+    justify-content: center;
+    width: 2.75rem;
+    padding: var(--space-3) 0;
+  }
+
+  .collapsed .profile {
+    padding: var(--space-2) 0;
+  }
+
+  .collapsed .nav {
+    align-items: center;
+  }
+}

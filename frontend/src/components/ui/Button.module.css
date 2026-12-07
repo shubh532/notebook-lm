@@ -57,3 +57,12 @@
     transform: rotate(360deg);
   }
 }
+
+.danger {
+  background: var(--color-danger);
+  color: #1f0707;
+}
+
+.danger:hover:not(:disabled) {
+  filter: brightness(1.1);
+}

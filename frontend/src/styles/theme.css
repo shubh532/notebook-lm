@@ -48,4 +48,19 @@
   --shadow-card: 0 10px 30px rgba(0, 0, 0, 0.45);
 
   --transition: 150ms ease;
+
+  --sidebar-width: 264px;
+  --sidebar-width-collapsed: 76px;
+  --header-height: 64px;
+
+  --tint-blue: #5b9bff;
+  --tint-teal: #4fd1c5;
+  --tint-violet: #a78bfa;
+  --tint-slate: #94a3b8;
+
+  --z-overlay: 35;
+  --z-sidebar: 40;
+  --z-header: 30;
+  --z-menu: 50;
+  --z-toast: 60;
 }
