@@ -10,6 +10,7 @@ export type NotebooksContextValue = {
   create: (input: NotebookInput) => Promise<Notebook>
   update: (id: string, input: NotebookInput) => Promise<Notebook>
   toggleStar: (id: string) => Promise<void>
+  setSourceCount: (id: string, count: number) => Promise<void>
   remove: (id: string) => Promise<void>
 }
 

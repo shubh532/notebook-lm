@@ -65,3 +65,11 @@
     bottom: var(--space-4);
   }
 }
+
+.info {
+  border-left-color: var(--color-info);
+}
+
+.info svg:first-child {
+  color: var(--color-info);
+}

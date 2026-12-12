@@ -1,12 +1,12 @@
 import { useCallback, useMemo, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
-import { CircleAlert, CircleCheck, X } from 'lucide-react'
+import { CircleAlert, CircleCheck, Info, X } from 'lucide-react'
 import { cx } from '../ui/cx'
 import { ToastContext } from './ToastContext'
 import type { ToastContextValue } from './ToastContext'
 import styles from './ToastProvider.module.css'
 
-type ToastVariant = 'success' | 'error'
+type ToastVariant = 'success' | 'error' | 'info'
 type ToastItem = { id: number; message: string; variant: ToastVariant }
 
 const DISMISS_AFTER_MS = 4500
@@ -32,6 +32,7 @@ export default function ToastProvider({ children }: { children: ReactNode }) {
     () => ({
       success: (message) => push(message, 'success'),
       error: (message) => push(message, 'error'),
+      info: (message) => push(message, 'info'),
     }),
     [push],
   )
@@ -42,11 +43,9 @@ export default function ToastProvider({ children }: { children: ReactNode }) {
       <div className={styles.region} role="status" aria-live="polite">
         {toasts.map((toast) => (
           <div key={toast.id} className={cx(styles.toast, styles[toast.variant])}>
-            {toast.variant === 'success' ? (
-              <CircleCheck size={18} aria-hidden="true" />
-            ) : (
-              <CircleAlert size={18} aria-hidden="true" />
-            )}
+            {toast.variant === 'success' && <CircleCheck size={18} aria-hidden="true" />}
+            {toast.variant === 'error' && <CircleAlert size={18} aria-hidden="true" />}
+            {toast.variant === 'info' && <Info size={18} aria-hidden="true" />}
             <span className={styles.message}>{toast.message}</span>
             <button
               type="button"

@@ -1,0 +1,14 @@
+.content {
+  max-height: 55vh;
+  margin: 0;
+  overflow-y: auto;
+  line-height: 1.65;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--space-3);
+}

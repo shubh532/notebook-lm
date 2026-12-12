@@ -2,13 +2,11 @@ import { useCallback, useEffect, useState } from 'react'
 import { Outlet, useLocation } from 'react-router-dom'
 import AppHeader from '../components/layout/AppHeader'
 import AppSidebar from '../components/layout/AppSidebar'
-import ToastProvider from '../components/common/ToastProvider'
 import CreateNotebookDialog from '../features/notebooks/components/CreateNotebookDialog'
-import NotebooksProvider from '../features/notebooks/NotebooksProvider'
 import type { AppOutletContext } from './useAppOutlet'
 import styles from './AppLayout.module.css'
 
-function Shell() {
+export default function AppLayout() {
   const [collapsed, setCollapsed] = useState(false)
   const [mobileOpen, setMobileOpen] = useState(false)
   const [createOpen, setCreateOpen] = useState(false)
@@ -53,15 +51,5 @@ function Shell() {
 
       <CreateNotebookDialog open={createOpen} onClose={() => setCreateOpen(false)} />
     </div>
-  )
-}
-
-export default function AppLayout() {
-  return (
-    <ToastProvider>
-      <NotebooksProvider>
-        <Shell />
-      </NotebooksProvider>
-    </ToastProvider>
   )
 }

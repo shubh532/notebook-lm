@@ -56,6 +56,15 @@ export default function NotebooksProvider({ children }: { children: ReactNode })
     }
   }, [])
 
+  const setSourceCount = useCallback(async (id: string, count: number) => {
+    try {
+      const updated = await notebookRepository.setSourceCount(id, count)
+      setNotebooks((current) => current.map((n) => (n.id === id ? updated : n)))
+    } catch (error) {
+      throw asError(error, 'Could not update the notebook')
+    }
+  }, [])
+
   const remove = useCallback(async (id: string) => {
     try {
       await notebookRepository.remove(id)
@@ -66,8 +75,8 @@ export default function NotebooksProvider({ children }: { children: ReactNode })
   }, [])
 
   const value = useMemo<NotebooksContextValue>(
-    () => ({ notebooks, status, reload, create, update, toggleStar, remove }),
-    [notebooks, status, reload, create, update, toggleStar, remove],
+    () => ({ notebooks, status, reload, create, update, toggleStar, setSourceCount, remove }),
+    [notebooks, status, reload, create, update, toggleStar, setSourceCount, remove],
   )
 
   return <NotebooksContext value={value}>{children}</NotebooksContext>

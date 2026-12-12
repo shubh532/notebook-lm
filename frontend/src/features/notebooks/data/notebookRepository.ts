@@ -6,6 +6,7 @@ export interface NotebookRepository {
   create(input: NotebookInput): Promise<Notebook>
   update(id: string, input: NotebookInput): Promise<Notebook>
   toggleStar(id: string): Promise<Notebook>
+  setSourceCount(id: string, count: number): Promise<Notebook>
   remove(id: string): Promise<void>
 }
 
@@ -59,6 +60,17 @@ export const notebookRepository: NotebookRepository = {
   async toggleStar(id) {
     const index = findIndex(id)
     const updated: Notebook = { ...store[index], isStarred: !store[index].isStarred }
+    store = store.map((notebook, i) => (i === index ? updated : notebook))
+    return { ...updated }
+  },
+
+  async setSourceCount(id, count) {
+    const index = findIndex(id)
+    const updated: Notebook = {
+      ...store[index],
+      sourceCount: count,
+      updatedAt: new Date().toISOString(),
+    }
     store = store.map((notebook, i) => (i === index ? updated : notebook))
     return { ...updated }
   },

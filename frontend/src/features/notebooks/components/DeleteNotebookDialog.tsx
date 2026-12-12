@@ -6,9 +6,10 @@ import type { Notebook } from '../types'
 type DeleteNotebookDialogProps = {
   notebook: Notebook | null
   onClose: () => void
+  onDeleted?: () => void
 }
 
-export default function DeleteNotebookDialog({ notebook, onClose }: DeleteNotebookDialogProps) {
+export default function DeleteNotebookDialog({ notebook, onClose, onDeleted }: DeleteNotebookDialogProps) {
   const { remove } = useNotebooks()
   const toast = useToast()
 
@@ -17,6 +18,7 @@ export default function DeleteNotebookDialog({ notebook, onClose }: DeleteNotebo
     await remove(notebook.id)
     toast.success(`“${notebook.title}” deleted`)
     onClose()
+    onDeleted?.()
   }
 
   return (

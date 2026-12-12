@@ -1,6 +1,7 @@
 import { useEffect, useId, useRef } from 'react'
 import type { MouseEvent, ReactNode } from 'react'
 import { X } from 'lucide-react'
+import { cx } from '../ui/cx'
 import IconButton from './IconButton'
 import styles from './Dialog.module.css'
 
@@ -10,9 +11,19 @@ type DialogProps = {
   description?: string
   onClose: () => void
   children: ReactNode
+  size?: 'md' | 'lg'
+  variant?: 'modal' | 'drawer'
 }
 
-export default function Dialog({ open, title, description, onClose, children }: DialogProps) {
+export default function Dialog({
+  open,
+  title,
+  description,
+  onClose,
+  children,
+  size = 'md',
+  variant = 'modal',
+}: DialogProps) {
   const ref = useRef<HTMLDialogElement>(null)
   const titleId = useId()
   const descriptionId = useId()
@@ -40,7 +51,7 @@ export default function Dialog({ open, title, description, onClose, children }: 
   return (
     <dialog
       ref={ref}
-      className={styles.dialog}
+      className={cx(styles.dialog, size === 'lg' && styles.lg, variant === 'drawer' && styles.drawer)}
       aria-labelledby={titleId}
       aria-describedby={description ? descriptionId : undefined}
       onClick={handleBackdropClick}

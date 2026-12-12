@@ -45,3 +45,20 @@
     padding: var(--space-5);
   }
 }
+
+.lg {
+  width: min(680px, calc(100vw - 2rem));
+}
+
+.drawer {
+  width: min(520px, 100vw);
+  height: 100vh;
+  max-height: 100vh;
+  margin: 0 0 0 auto;
+  border-width: 0 0 0 1px;
+  border-radius: 0;
+}
+
+.drawer .panel {
+  min-height: 100%;
+}

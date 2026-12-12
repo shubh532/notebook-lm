@@ -9,6 +9,15 @@ function ago(ms: number): string {
 
 export const mockNotebooks: Notebook[] = [
   {
+    id: 'nb-ai-engineering',
+    title: 'AI Engineering Research',
+    description: 'Researching RAG, LLMs, embeddings, vector databases, and AI architecture.',
+    sourceCount: 8,
+    updatedAt: ago(35 * 60_000),
+    createdAt: ago(14 * DAY_MS),
+    isStarred: true,
+  },
+  {
     id: 'nb-system-design',
     title: 'System Design Preparation',
     description:

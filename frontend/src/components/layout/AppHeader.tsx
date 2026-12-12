@@ -8,7 +8,6 @@ import type { MenuItem } from '../common/Menu'
 import SearchInput from '../common/SearchInput'
 import { useToast } from '../common/useToast'
 import { useAuth } from '../../auth/useAuth'
-import { useNotebooks } from '../../features/notebooks/useNotebooks'
 import { useSearchQuery } from '../../features/notebooks/utils/useSearchQuery'
 import styles from './AppHeader.module.css'
 
@@ -32,7 +31,6 @@ type AppHeaderProps = {
 
 export default function AppHeader({ onOpenNavigation }: AppHeaderProps) {
   const { user, logout } = useAuth()
-  const { notebooks } = useNotebooks()
   const toast = useToast()
   const location = useLocation()
   const navigate = useNavigate()
@@ -44,11 +42,6 @@ export default function AppHeader({ onOpenNavigation }: AppHeaderProps) {
     const staticTitle = STATIC_TITLES[location.pathname]
     if (staticTitle) return [{ label: staticTitle }]
 
-    if (location.pathname.startsWith('/notebooks/')) {
-      const id = location.pathname.split('/')[2]
-      const notebook = notebooks.find((item) => item.id === id)
-      return [{ label: 'My Notebooks', to: '/notebooks' }, { label: notebook?.title ?? 'Notebook' }]
-    }
     return [{ label: 'Notebook-LM' }]
   }
 
