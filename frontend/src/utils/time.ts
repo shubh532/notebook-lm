@@ -30,3 +30,11 @@ export function getGreeting(date: Date = new Date()): string {
   if (hour < 18) return 'Good afternoon'
   return 'Good evening'
 }
+
+export function formatTimeLeft(iso: string, now: number = Date.now()): string {
+  const msLeft = new Date(iso).getTime() - now
+  if (msLeft <= 0) return 'Deleting soon'
+
+  const days = Math.ceil(msLeft / 86_400_000)
+  return `${days} ${days === 1 ? 'day' : 'days'} left`
+}

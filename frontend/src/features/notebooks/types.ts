@@ -8,6 +8,14 @@ export interface Notebook {
   createdAt: string
 }
 
+export interface TrashedNotebook {
+  id: string
+  title: string
+  description: string
+  deletedAt: string
+  purgeAt: string
+}
+
 export interface NotebookInput {
   title: string
   description: string

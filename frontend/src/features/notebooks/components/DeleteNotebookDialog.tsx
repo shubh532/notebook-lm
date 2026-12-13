@@ -16,7 +16,7 @@ export default function DeleteNotebookDialog({ notebook, onClose, onDeleted }: D
   async function handleConfirm() {
     if (!notebook) return
     await remove(notebook.id)
-    toast.success(`“${notebook.title}” deleted`)
+    toast.success(`“${notebook.title}” moved to trash`)
     onClose()
     onDeleted?.()
   }
@@ -24,13 +24,13 @@ export default function DeleteNotebookDialog({ notebook, onClose, onDeleted }: D
   return (
     <ConfirmDialog
       open={notebook !== null}
-      title="Delete notebook?"
+      title="Move to trash?"
       message={
         notebook
-          ? `“${notebook.title}” and its ${notebook.sourceCount} sources will be removed. This cannot be undone.`
+          ? `“${notebook.title}” will be moved to trash. You can restore it within 7 days, after which it is deleted permanently.`
           : ''
       }
-      confirmLabel="Delete notebook"
+      confirmLabel="Move to trash"
       danger
       onConfirm={handleConfirm}
       onClose={onClose}

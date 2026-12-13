@@ -74,9 +74,19 @@ export default function NotebooksProvider({ children }: { children: ReactNode })
     }
   }, [])
 
+  const restore = useCallback(async (id: string) => {
+    try {
+      const restored = await notebookRepository.restore(id)
+      setNotebooks((current) => [restored, ...current.filter((n) => n.id !== id)])
+      return restored
+    } catch (error) {
+      throw asError(error, 'Could not restore the notebook')
+    }
+  }, [])
+
   const value = useMemo<NotebooksContextValue>(
-    () => ({ notebooks, status, reload, create, update, toggleStar, setSourceCount, remove }),
-    [notebooks, status, reload, create, update, toggleStar, setSourceCount, remove],
+    () => ({ notebooks, status, reload, create, update, toggleStar, setSourceCount, remove, restore }),
+    [notebooks, status, reload, create, update, toggleStar, setSourceCount, remove, restore],
   )
 
   return <NotebooksContext value={value}>{children}</NotebooksContext>

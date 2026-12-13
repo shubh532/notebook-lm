@@ -4,6 +4,7 @@ import AppProviders from './layouts/AppProviders'
 import AuthLayout from './layouts/AuthLayout'
 import HomePage from './features/notebooks/pages/HomePage'
 import NotebookWorkspacePage from './features/workspace/pages/NotebookWorkspacePage'
+import TrashPage from './features/notebooks/pages/TrashPage'
 import ComingSoonPage from './pages/ComingSoonPage'
 import LoginPage from './pages/LoginPage'
 import RegisterPage from './pages/RegisterPage'
@@ -36,7 +37,7 @@ export const router = createBrowserRouter([
               { path: '/notebooks', element: <HomePage view="all" /> },
               { path: '/recent', element: <HomePage view="recent" /> },
               { path: '/starred', element: <HomePage view="starred" /> },
-              { path: '/trash', element: <ComingSoonPage title="Trash" /> },
+              { path: '/trash', element: <TrashPage /> },
               { path: '/settings', element: <ComingSoonPage title="Settings" /> },
               { path: '/profile', element: <ComingSoonPage title="My Profile" /> },
             ],

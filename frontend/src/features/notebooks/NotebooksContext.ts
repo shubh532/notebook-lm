@@ -12,6 +12,7 @@ export type NotebooksContextValue = {
   toggleStar: (id: string) => Promise<void>
   setSourceCount: (id: string, count: number) => Promise<void>
   remove: (id: string) => Promise<void>
+  restore: (id: string) => Promise<Notebook>
 }
 
 export const NotebooksContext = createContext<NotebooksContextValue | null>(null)

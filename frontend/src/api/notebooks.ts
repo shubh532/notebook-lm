@@ -10,6 +10,11 @@ export type NotebookDto = {
   updatedAt: string
 }
 
+export type TrashedNotebookDto = NotebookDto & {
+  deletedAt: string
+  purgeAt: string
+}
+
 export type NotebookPayload = {
   title: string
   description: string
@@ -57,6 +62,34 @@ export async function deleteNotebook(id: string): Promise<void> {
   try {
     await ensureCsrf()
     await api.delete(`/notebook/${id}`)
+  } catch (error) {
+    throw toNotebookError(error)
+  }
+}
+
+export async function fetchTrash(): Promise<TrashedNotebookDto[]> {
+  try {
+    const { data } = await api.get<TrashedNotebookDto[]>('/notebook/trash')
+    return data
+  } catch (error) {
+    throw toNotebookError(error)
+  }
+}
+
+export async function restoreNotebook(id: string): Promise<NotebookDto> {
+  try {
+    await ensureCsrf()
+    const { data } = await api.post<NotebookDto>(`/notebook/${id}/restore`)
+    return data
+  } catch (error) {
+    throw toNotebookError(error)
+  }
+}
+
+export async function deleteNotebookPermanently(id: string): Promise<void> {
+  try {
+    await ensureCsrf()
+    await api.delete(`/notebook/${id}/permanent`)
   } catch (error) {
     throw toNotebookError(error)
   }

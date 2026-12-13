@@ -1,11 +1,14 @@
 import {
   createNotebook,
   deleteNotebook,
+  deleteNotebookPermanently,
   fetchNotebooks,
+  fetchTrash,
+  restoreNotebook,
   updateNotebook,
 } from '../../../api/notebooks'
 import type { NotebookDto } from '../../../api/notebooks'
-import type { Notebook, NotebookInput } from '../types'
+import type { Notebook, NotebookInput, TrashedNotebook } from '../types'
 import {
   forget,
   isStarred,
@@ -21,6 +24,9 @@ export interface NotebookRepository {
   toggleStar(id: string): Promise<Notebook>
   setSourceCount(id: string, count: number): Promise<Notebook>
   remove(id: string): Promise<void>
+  listTrash(): Promise<TrashedNotebook[]>
+  restore(id: string): Promise<Notebook>
+  deleteForever(id: string): Promise<void>
 }
 
 const cache = new Map<string, Notebook>()
@@ -101,6 +107,36 @@ export const notebookRepository: NotebookRepository = {
     try {
       await deleteNotebook(id)
       cache.delete(id)
+    } catch (error) {
+      throw error instanceof Error ? error : new Error('Could not delete the notebook')
+    }
+  },
+  async listTrash() {
+    try {
+      const dtos = await fetchTrash()
+      return dtos.map((dto) => ({
+        id: dto.id,
+        title: dto.title,
+        description: dto.description ?? '',
+        deletedAt: dto.deletedAt,
+        purgeAt: dto.purgeAt,
+      }))
+    } catch (error) {
+      throw error instanceof Error ? error : new Error('Could not load the trash')
+    }
+  },
+
+  async restore(id) {
+    try {
+      return fromDto(await restoreNotebook(id))
+    } catch (error) {
+      throw error instanceof Error ? error : new Error('Could not restore the notebook')
+    }
+  },
+
+  async deleteForever(id) {
+    try {
+      await deleteNotebookPermanently(id)
       forget(id)
     } catch (error) {
       throw error instanceof Error ? error : new Error('Could not delete the notebook')
