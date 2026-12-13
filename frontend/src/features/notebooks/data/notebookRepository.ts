@@ -1,5 +1,18 @@
+import {
+  createNotebook,
+  deleteNotebook,
+  fetchNotebooks,
+  updateNotebook,
+} from '../../../api/notebooks'
+import type { NotebookDto } from '../../../api/notebooks'
 import type { Notebook, NotebookInput } from '../types'
-import { mockNotebooks } from './mockNotebooks'
+import {
+  forget,
+  isStarred,
+  setSourceCountFor,
+  setStarred,
+  sourceCountFor,
+} from './notebookLocalState'
 
 export interface NotebookRepository {
   list(): Promise<Notebook[]>
@@ -10,73 +23,87 @@ export interface NotebookRepository {
   remove(id: string): Promise<void>
 }
 
-const LIST_LATENCY_MS = 250
+const cache = new Map<string, Notebook>()
 
-let store: Notebook[] = mockNotebooks.map((notebook) => ({ ...notebook }))
-
-function pause(ms: number): Promise<void> {
-  return new Promise((resolve) => setTimeout(resolve, ms))
+function fromDto(dto: NotebookDto): Notebook {
+  const notebook: Notebook = {
+    id: dto.id,
+    title: dto.title,
+    description: dto.description ?? '',
+    createdAt: dto.createdAt,
+    updatedAt: dto.updatedAt,
+    sourceCount: sourceCountFor(dto.id),
+    isStarred: isStarred(dto.id),
+  }
+  cache.set(notebook.id, notebook)
+  return notebook
 }
 
-function findIndex(id: string): number {
-  const index = store.findIndex((notebook) => notebook.id === id)
-  if (index === -1) throw new Error('Notebook not found')
-  return index
+function cached(id: string): Notebook {
+  const notebook = cache.get(id)
+  if (!notebook) throw new Error('Notebook not found')
+  return notebook
 }
 
 export const notebookRepository: NotebookRepository = {
   async list() {
-    await pause(LIST_LATENCY_MS)
-    return store.map((notebook) => ({ ...notebook }))
+    try {
+      const dtos = await fetchNotebooks()
+      cache.clear()
+      return dtos.map(fromDto)
+    } catch (error) {
+      throw error instanceof Error ? error : new Error('Could not load notebooks')
+    }
   },
 
   async create(input) {
-    const now = new Date().toISOString()
-    const notebook: Notebook = {
-      id: crypto.randomUUID(),
-      title: input.title.trim(),
-      description: input.description.trim(),
-      sourceCount: 0,
-      createdAt: now,
-      updatedAt: now,
-      isStarred: false,
+    try {
+      const dto = await createNotebook({
+        title: input.title.trim(),
+        description: input.description.trim(),
+      })
+      return fromDto(dto)
+    } catch (error) {
+      throw error instanceof Error ? error : new Error('Could not create the notebook')
     }
-    store = [notebook, ...store]
-    return { ...notebook }
   },
 
   async update(id, input) {
-    const index = findIndex(id)
-    const updated: Notebook = {
-      ...store[index],
-      title: input.title.trim(),
-      description: input.description.trim(),
-      updatedAt: new Date().toISOString(),
+    try {
+      const dto = await updateNotebook(id, {
+        title: input.title.trim(),
+        description: input.description.trim(),
+      })
+      return fromDto(dto)
+    } catch (error) {
+      throw error instanceof Error ? error : new Error('Could not update the notebook')
     }
-    store = store.map((notebook, i) => (i === index ? updated : notebook))
-    return { ...updated }
   },
 
   async toggleStar(id) {
-    const index = findIndex(id)
-    const updated: Notebook = { ...store[index], isStarred: !store[index].isStarred }
-    store = store.map((notebook, i) => (i === index ? updated : notebook))
-    return { ...updated }
+    const current = cached(id)
+    const next = !current.isStarred
+    setStarred(id, next)
+    const updated: Notebook = { ...current, isStarred: next }
+    cache.set(id, updated)
+    return updated
   },
 
   async setSourceCount(id, count) {
-    const index = findIndex(id)
-    const updated: Notebook = {
-      ...store[index],
-      sourceCount: count,
-      updatedAt: new Date().toISOString(),
-    }
-    store = store.map((notebook, i) => (i === index ? updated : notebook))
-    return { ...updated }
+    const current = cached(id)
+    setSourceCountFor(id, count)
+    const updated: Notebook = { ...current, sourceCount: count }
+    cache.set(id, updated)
+    return updated
   },
 
   async remove(id) {
-    findIndex(id)
-    store = store.filter((notebook) => notebook.id !== id)
+    try {
+      await deleteNotebook(id)
+      cache.delete(id)
+      forget(id)
+    } catch (error) {
+      throw error instanceof Error ? error : new Error('Could not delete the notebook')
+    }
   },
 }

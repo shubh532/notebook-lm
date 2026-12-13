@@ -4,6 +4,14 @@
   gap: var(--space-5);
 }
 
+.headingRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
 .heading {
   font-size: clamp(1.5rem, 2vw + 1rem, 2rem);
   font-weight: 750;

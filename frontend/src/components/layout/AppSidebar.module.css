@@ -73,29 +73,6 @@
   display: inline-flex;
 }
 
-.newButton {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: var(--space-2);
-  padding: var(--space-3);
-  background: var(--color-accent);
-  border: none;
-  border-radius: var(--radius-md);
-  color: var(--color-text-on-accent);
-  font-weight: 650;
-  cursor: pointer;
-  transition: background var(--transition);
-}
-
-.newButton:hover {
-  background: var(--color-accent-hover);
-}
-
-.newButton:active {
-  background: var(--color-accent-active);
-}
-
 .nav {
   display: flex;
   flex: 1;
@@ -206,7 +183,6 @@
     display: none;
   }
 
-  .collapsed .newButton,
   .collapsed .link,
   .collapsed .profile {
     justify-content: center;

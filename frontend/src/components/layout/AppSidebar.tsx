@@ -6,7 +6,6 @@ import {
   NotebookText,
   PanelLeftClose,
   PanelLeftOpen,
-  Plus,
   Settings,
   Star,
   Trash2,
@@ -35,7 +34,6 @@ type AppSidebarProps = {
   mobileOpen: boolean
   onToggleCollapse: () => void
   onCloseMobile: () => void
-  onNewNotebook: () => void
 }
 
 export default function AppSidebar({
@@ -43,7 +41,6 @@ export default function AppSidebar({
   mobileOpen,
   onToggleCollapse,
   onCloseMobile,
-  onNewNotebook,
 }: AppSidebarProps) {
   const { user } = useAuth()
   const fullName = user ? `${user.firstName} ${user.lastName}` : 'Account'
@@ -79,17 +76,6 @@ export default function AppSidebar({
             <X size={18} aria-hidden="true" />
           </IconButton>
         </div>
-
-        <button
-          type="button"
-          className={styles.newButton}
-          onClick={onNewNotebook}
-          aria-label="New Notebook"
-          title={collapsed ? 'New Notebook' : undefined}
-        >
-          <Plus size={18} aria-hidden="true" />
-          <span className={styles.label}>New Notebook</span>
-        </button>
 
         <nav className={styles.nav} aria-label="Main navigation">
           {NAV_ITEMS.map(({ to, label, icon: Icon, end }) => (

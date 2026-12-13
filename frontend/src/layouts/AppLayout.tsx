@@ -39,7 +39,6 @@ export default function AppLayout() {
         mobileOpen={mobileOpen}
         onToggleCollapse={() => setCollapsed((current) => !current)}
         onCloseMobile={() => setMobileOpen(false)}
-        onNewNotebook={openCreateDialog}
       />
 
       <div className={styles.main}>

@@ -115,7 +115,13 @@ export default function HomePage({ view }: { view: NotebookView }) {
           onExploreRecent={() => navigate('/recent')}
         />
       ) : (
-        <h1 className={styles.heading}>{VIEW_TITLES[view]}</h1>
+        <div className={styles.headingRow}>
+          <h1 className={styles.heading}>{VIEW_TITLES[view]}</h1>
+          <Button onClick={openCreateDialog}>
+            <Plus size={18} aria-hidden="true" />
+            New Notebook
+          </Button>
+        </div>
       )}
 
       <NotebookSearch value={query} onChange={setQuery} />
