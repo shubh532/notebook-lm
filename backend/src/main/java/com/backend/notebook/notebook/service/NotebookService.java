@@ -14,6 +14,7 @@ import org.springframework.dao.DataAccessException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.List;
 import java.util.UUID;
 
 @Slf4j
@@ -23,6 +24,18 @@ public class NotebookService {
 
     private final NotebookRepository notebookRepository;
     private final UserRepository userRepository;
+
+    @Transactional(readOnly = true)
+    public List<NotebookResponse> list(UUID userId) {
+        try {
+            return notebookRepository.findAllByUserIdOrderByUpdatedAtDesc(userId).stream()
+                    .map(NotebookResponse::from)
+                    .toList();
+        } catch (DataAccessException e) {
+            log.error("Failed to list notebooks for user {}", userId, e);
+            throw new NotebookOperationException("Could not load notebooks", e);
+        }
+    }
 
     @Transactional
     public NotebookResponse create(UUID userId, CreateNotebookRequest request) {
