@@ -2,6 +2,7 @@ package com.backend.notebook.notebook.controller;
 
 import com.backend.notebook.notebook.dto.CreateNotebookRequest;
 import com.backend.notebook.notebook.dto.NotebookResponse;
+import com.backend.notebook.notebook.dto.TrashedNotebookResponse;
 import com.backend.notebook.notebook.dto.UpdateNotebookRequest;
 import com.backend.notebook.notebook.service.NotebookService;
 import jakarta.validation.Valid;
@@ -34,6 +35,28 @@ public class NotebookController {
     ) {
         NotebookResponse created = notebookService.create(userId(jwt), request);
         return ResponseEntity.status(HttpStatus.CREATED).body(created);
+    }
+
+    @GetMapping("/trash")
+    public List<TrashedNotebookResponse> listTrash(@AuthenticationPrincipal Jwt jwt) {
+        return notebookService.listTrash(userId(jwt));
+    }
+
+    @PostMapping("/{id}/restore")
+    public NotebookResponse restoreNotebook(
+            @AuthenticationPrincipal Jwt jwt,
+            @PathVariable UUID id
+    ) {
+        return notebookService.restore(userId(jwt), id);
+    }
+
+    @DeleteMapping("/{id}/permanent")
+    public ResponseEntity<Void> deleteNotebookPermanently(
+            @AuthenticationPrincipal Jwt jwt,
+            @PathVariable UUID id
+    ) {
+        notebookService.deletePermanently(userId(jwt), id);
+        return ResponseEntity.noContent().build();
     }
 
     @PutMapping("/{id}")

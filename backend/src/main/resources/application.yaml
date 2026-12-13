@@ -31,3 +31,7 @@ app:
     cookie:
       secure: false
       same-site: Lax
+
+  notebook:
+    trash-retention: 7d
+    trash-purge-cron: "0 0 3 * * *"

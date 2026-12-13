@@ -15,7 +15,10 @@ import java.time.Instant;
 import java.util.UUID;
 
 @Entity
-@Table(name = "notebooks", indexes = @Index(name = "idx_notebooks_user_id", columnList = "user_id"))
+@Table(name = "notebooks", indexes = {
+        @Index(name = "idx_notebooks_user_id", columnList = "user_id"),
+        @Index(name = "idx_notebooks_deleted_at", columnList = "deleted_at")
+})
 @Getter
 @Setter
 @Builder
@@ -45,4 +48,7 @@ public class Notebook {
     @UpdateTimestamp
     @Column(name = "updated_at", nullable = false)
     private Instant updatedAt;
+
+    @Column(name = "deleted_at")
+    private Instant deletedAt;
 }
