@@ -4,6 +4,8 @@ import com.backend.notebook.auth.exception.EmailAlreadyUsedException;
 import com.backend.notebook.auth.exception.InvalidCredentialsException;
 import com.backend.notebook.auth.exception.InvalidRefreshTokenException;
 import com.backend.notebook.auth.jwt.CookieService;
+import com.backend.notebook.chat.exception.ChatOperationException;
+import com.backend.notebook.chat.exception.ConversationNotFoundException;
 import com.backend.notebook.notebook.exception.NotebookNotFoundException;
 import com.backend.notebook.notebook.exception.NotebookOperationException;
 import jakarta.servlet.http.HttpServletResponse;
@@ -59,6 +61,16 @@ public class GlobalExceptionHandler {
 
     @ExceptionHandler(NotebookOperationException.class)
     public ProblemDetail handleNotebookOperation(NotebookOperationException ex) {
+        return ProblemDetail.forStatusAndDetail(HttpStatus.INTERNAL_SERVER_ERROR, ex.getMessage());
+    }
+
+    @ExceptionHandler(ConversationNotFoundException.class)
+    public ProblemDetail handleConversationNotFound(ConversationNotFoundException ex) {
+        return ProblemDetail.forStatusAndDetail(HttpStatus.NOT_FOUND, ex.getMessage());
+    }
+
+    @ExceptionHandler(ChatOperationException.class)
+    public ProblemDetail handleChatOperation(ChatOperationException ex) {
         return ProblemDetail.forStatusAndDetail(HttpStatus.INTERNAL_SERVER_ERROR, ex.getMessage());
     }
 
