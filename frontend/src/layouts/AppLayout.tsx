@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
 import { Outlet, useLocation } from 'react-router-dom'
-import AppHeader from '../components/layout/AppHeader'
+import MobileBar from '../components/layout/MobileBar'
 import AppSidebar from '../components/layout/AppSidebar'
 import CreateNotebookDialog from '../features/notebooks/components/CreateNotebookDialog'
 import type { AppOutletContext } from './useAppOutlet'
@@ -42,7 +42,7 @@ export default function AppLayout() {
       />
 
       <div className={styles.main}>
-        <AppHeader onOpenNavigation={() => setMobileOpen(true)} />
+        <MobileBar onOpenNavigation={() => setMobileOpen(true)} />
         <main className={styles.content}>
           <Outlet context={outletContext} />
         </main>

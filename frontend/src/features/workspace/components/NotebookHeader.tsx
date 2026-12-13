@@ -18,6 +18,7 @@ import {
 } from 'lucide-react'
 import IconButton from '../../../components/common/IconButton'
 import Menu from '../../../components/common/Menu'
+import ThemeToggle from '../../../components/common/ThemeToggle'
 import type { MenuItem } from '../../../components/common/Menu'
 import { useToast } from '../../../components/common/useToast'
 import { Button } from '../../../components/ui'
@@ -157,6 +158,7 @@ export default function NotebookHeader({
           <Share2 size={16} aria-hidden="true" />
           <span className={styles.shareLabel}>Share</span>
         </Button>
+        <ThemeToggle />
         <IconButton label="Notebook settings" onClick={onOpenSettings}>
           <Settings size={18} aria-hidden="true" />
         </IconButton>

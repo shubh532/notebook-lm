@@ -16,8 +16,14 @@
   gap: var(--space-4);
   width: min(86vw, var(--sidebar-width));
   padding: var(--space-4);
-  background: var(--color-surface);
-  border-right: 1px solid var(--color-border);
+  background: var(--sidebar-bg);
+  --color-text: #f1f5f9;
+  --color-text-muted: #8492a6;
+  --color-border: rgba(255, 255, 255, 0.08);
+  --color-surface: rgba(255, 255, 255, 0.04);
+  --color-surface-hover: rgba(255, 255, 255, 0.07);
+  --color-accent-strong: var(--color-accent);
+  color: var(--color-text);
   transform: translateX(-100%);
   transition: transform 200ms ease, width 200ms ease;
 }
@@ -101,14 +107,20 @@
 
 .active,
 .active:hover {
-  background: var(--color-accent-soft);
-  color: var(--color-accent);
+  background: var(--sidebar-active-bg);
+  color: var(--color-accent-strong);
 }
 
 .label {
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
+}
+
+.footerActions {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
 }
 
 .profile {
@@ -196,5 +208,9 @@
 
   .collapsed .nav {
     align-items: center;
+  }
+
+  .collapsed .footerActions {
+    flex-direction: column;
   }
 }

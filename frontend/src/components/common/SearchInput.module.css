@@ -69,8 +69,8 @@
 }
 
 .hero .input {
-  padding-top: var(--space-4);
-  padding-bottom: var(--space-4);
+  padding-top: var(--space-3);
+  padding-bottom: var(--space-3);
   font-size: var(--text-base);
 }
 

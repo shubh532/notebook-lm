@@ -1,0 +1,45 @@
+.art {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 3rem;
+  height: 3rem;
+  border: 1px solid rgba(0, 184, 135, 0.25);
+  border-radius: var(--radius-lg);
+  background: linear-gradient(145deg, var(--color-surface) 0%, var(--color-accent-soft) 100%);
+  box-shadow: 0 6px 16px rgba(0, 184, 135, 0.16);
+  color: var(--color-accent-strong);
+}
+
+.art::before,
+.art::after {
+  content: '';
+  position: absolute;
+  background: var(--color-accent);
+}
+
+.art::before {
+  top: -6px;
+  right: -6px;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  opacity: 0.28;
+}
+
+.art::after {
+  bottom: -5px;
+  left: -5px;
+  width: 9px;
+  height: 9px;
+  border-radius: 2px;
+  opacity: 0.18;
+  transform: rotate(18deg);
+}
+
+.small {
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: var(--radius-md);
+}

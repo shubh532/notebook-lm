@@ -9,13 +9,16 @@
   display: flex;
   align-items: center;
   gap: var(--space-2);
-  padding: var(--space-4) var(--space-4) var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  min-height: 3.25rem;
+  border-bottom: 1px solid var(--color-border);
 }
 
 .title {
   flex: 1;
   font-size: var(--text-base);
   font-weight: 700;
+  letter-spacing: -0.01em;
 }
 
 .close {
@@ -23,15 +26,14 @@
 }
 
 .tabs {
-  padding: 0 var(--space-4) var(--space-3);
+  padding: var(--space-3) var(--space-4);
 }
 
 .scroll {
   flex: 1;
   min-height: 0;
-  padding: var(--space-3) var(--space-4) var(--space-5);
+  padding: 0 var(--space-4) var(--space-4);
   overflow-y: auto;
-  border-top: 1px solid var(--color-border);
 }
 
 @media (max-width: 1099px) {

@@ -62,7 +62,7 @@
 }
 
 .title a:hover {
-  color: var(--color-accent);
+  color: var(--color-accent-strong);
 }
 
 .domain {
@@ -77,7 +77,7 @@
 
 .url {
   overflow: hidden;
-  color: var(--color-accent);
+  color: var(--color-accent-strong);
   font-size: 0.75rem;
   text-overflow: ellipsis;
   white-space: nowrap;

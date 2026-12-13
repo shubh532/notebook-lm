@@ -1,5 +1,6 @@
 import { Sparkles } from 'lucide-react'
 import { SUGGESTED_PROMPTS } from '../data/mockAiResponses'
+import IllustratedIcon from '../../../components/common/IllustratedIcon'
 import styles from './ChatEmptyState.module.css'
 
 type ChatEmptyStateProps = {
@@ -10,9 +11,9 @@ type ChatEmptyStateProps = {
 export default function ChatEmptyState({ selectedCount, onSelectPrompt }: ChatEmptyStateProps) {
   return (
     <div className={styles.wrapper}>
-      <span className={styles.icon} aria-hidden="true">
-        <Sparkles size={28} />
-      </span>
+      <IllustratedIcon>
+        <Sparkles size={26} />
+      </IllustratedIcon>
       <h2 className={styles.title}>Start exploring your sources</h2>
       <p className={styles.text}>
         Ask questions, understand complex topics, and discover insights from your documents.

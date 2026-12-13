@@ -1,66 +1,104 @@
 :root {
-  color-scheme: dark;
+  color-scheme: light;
 
-  --color-bg: #121212;
-  --color-surface: #1b1b1d;
-  --color-surface-raised: #242427;
-  --color-surface-hover: #2d2d31;
+  --color-bg: #f8fafc;
+  --color-surface: #ffffff;
+  --color-surface-raised: #f4f7fa;
+  --color-surface-hover: #eef3f7;
 
-  --color-border: #34343a;
-  --color-border-strong: #4a4a52;
+  --color-border: #e7edf2;
+  --color-border-strong: #d3dce5;
 
-  --color-text: #ececee;
-  --color-text-muted: #a1a1aa;
-  --color-text-on-accent: #07101f;
+  --color-text: #17212f;
+  --color-text-muted: #8492a6;
+  --color-text-on-accent: #04241b;
 
-  --color-accent: #5b9bff;
-  --color-accent-hover: #7bb0ff;
-  --color-accent-active: #3f82f0;
-  --color-accent-soft: rgba(91, 155, 255, 0.16);
+  --color-accent: #00b887;
+  --color-accent-hover: #008f6b;
+  --color-accent-active: #007a5a;
+  --color-accent-soft: #e1f7f0;
+  --color-accent-strong: #00785a;
 
-  --color-danger: #ff6b6b;
-  --color-danger-soft: rgba(255, 107, 107, 0.12);
-  --color-success: #4ade80;
-  --color-success-soft: rgba(74, 222, 128, 0.12);
-  --color-info: #7cb7ff;
-  --color-info-soft: rgba(124, 183, 255, 0.12);
+  --color-danger: #ff563f;
+  --color-danger-soft: rgba(255, 86, 63, 0.1);
+  --color-success: #00b887;
+  --color-success-soft: #e1f7f0;
+  --color-info: #08b9d9;
+  --color-info-soft: rgba(8, 185, 217, 0.12);
 
-  --focus-ring: 0 0 0 3px rgba(91, 155, 255, 0.45);
+  --focus-ring: 0 0 0 3px rgba(0, 184, 135, 0.35);
 
-  --font-sans: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  --font-sans: 'Google Sans Flex', system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
   --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-  --text-sm: 0.875rem;
-  --text-base: 1rem;
-  --text-lg: 1.25rem;
-  --text-xl: 1.75rem;
+  --text-sm: 0.8125rem;
+  --text-base: 0.875rem;
+  --text-lg: 1rem;
+  --text-xl: 1.375rem;
 
   --space-1: 0.25rem;
   --space-2: 0.5rem;
-  --space-3: 0.75rem;
-  --space-4: 1rem;
-  --space-5: 1.5rem;
-  --space-6: 2rem;
-  --space-8: 3rem;
+  --space-3: 0.625rem;
+  --space-4: 0.875rem;
+  --space-5: 1.125rem;
+  --space-6: 1.5rem;
+  --space-8: 2.25rem;
 
   --radius-sm: 6px;
-  --radius-md: 10px;
-  --radius-lg: 16px;
-  --shadow-card: 0 10px 30px rgba(0, 0, 0, 0.45);
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --shadow-card: 0 1px 2px rgba(23, 33, 47, 0.04), 0 4px 14px rgba(23, 33, 47, 0.05);
+  --shadow-card-hover: 0 2px 4px rgba(23, 33, 47, 0.05), 0 12px 28px rgba(23, 33, 47, 0.09);
 
-  --transition: 150ms ease;
+  --transition: 160ms ease;
 
-  --sidebar-width: 264px;
-  --sidebar-width-collapsed: 76px;
-  --header-height: 64px;
+  --sidebar-width: 240px;
+  --sidebar-width-collapsed: 68px;
+  --header-height: 56px;
 
-  --tint-blue: #5b9bff;
-  --tint-teal: #4fd1c5;
-  --tint-violet: #a78bfa;
-  --tint-slate: #94a3b8;
+  --sidebar-bg: #151c24;
+  --sidebar-active-bg: #102b29;
+
+  --tint-blue: #08b9d9;
+  --tint-teal: #00b887;
+  --tint-violet: #8b5cf6;
+  --tint-slate: #8492a6;
 
   --z-overlay: 35;
   --z-sidebar: 40;
   --z-header: 30;
   --z-menu: 50;
   --z-toast: 60;
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
+
+  --color-bg: #0d1318;
+  --color-surface: #151c24;
+  --color-surface-raised: #1a232d;
+  --color-surface-hover: #212c37;
+
+  --color-border: #242f3a;
+  --color-border-strong: #364453;
+
+  --color-text: #e8eef3;
+  --color-text-muted: #93a1b3;
+
+  --color-accent-hover: #14cf9f;
+  --color-accent-active: #00b887;
+  --color-accent-soft: rgba(0, 184, 135, 0.16);
+  --color-accent-strong: #2fd6a7;
+
+  --color-danger: #ff6b55;
+  --color-danger-soft: rgba(255, 107, 85, 0.14);
+  --color-success-soft: rgba(0, 184, 135, 0.16);
+  --color-info-soft: rgba(8, 185, 217, 0.16);
+
+  --focus-ring: 0 0 0 3px rgba(47, 214, 167, 0.4);
+
+  --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.35), 0 4px 14px rgba(0, 0, 0, 0.25);
+  --shadow-card-hover: 0 2px 4px rgba(0, 0, 0, 0.4), 0 12px 28px rgba(0, 0, 0, 0.35);
+
+  --sidebar-bg: #090e13;
+  --sidebar-active-bg: #102b29;
 }

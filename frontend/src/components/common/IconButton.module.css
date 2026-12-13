@@ -2,8 +2,8 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 2.25rem;
-  height: 2.25rem;
+  width: 2rem;
+  height: 2rem;
   flex-shrink: 0;
   padding: 0;
   background: transparent;
@@ -20,5 +20,5 @@
 }
 
 .button[aria-pressed='true'] {
-  color: var(--color-accent);
+  color: var(--color-accent-strong);
 }

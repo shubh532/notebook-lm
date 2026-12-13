@@ -36,7 +36,7 @@
   padding: var(--space-3) var(--space-4);
   background: var(--color-accent-soft);
   border-radius: var(--radius-md);
-  color: var(--color-accent);
+  color: var(--color-accent-strong);
   font-size: var(--text-sm);
 }
 

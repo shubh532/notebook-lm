@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react'
+import IllustratedIcon from './IllustratedIcon'
 import styles from './EmptyState.module.css'
 
 type EmptyStateProps = {
@@ -11,9 +12,7 @@ type EmptyStateProps = {
 export default function EmptyState({ icon, title, description, action }: EmptyStateProps) {
   return (
     <div className={styles.wrapper}>
-      <div className={styles.icon} aria-hidden="true">
-        {icon}
-      </div>
+      <IllustratedIcon>{icon}</IllustratedIcon>
       <h2 className={styles.title}>{title}</h2>
       {description && <p className={styles.description}>{description}</p>}
       {action && <div className={styles.action}>{action}</div>}

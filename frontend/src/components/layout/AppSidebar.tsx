@@ -6,6 +6,7 @@ import {
   NotebookText,
   PanelLeftClose,
   PanelLeftOpen,
+  LogOut,
   Settings,
   Star,
   Trash2,
@@ -14,6 +15,8 @@ import {
 import type { LucideIcon } from 'lucide-react'
 import Avatar from '../common/Avatar'
 import IconButton from '../common/IconButton'
+import ThemeToggle from '../common/ThemeToggle'
+import { useToast } from '../common/useToast'
 import { cx } from '../ui/cx'
 import { useAuth } from '../../auth/useAuth'
 import styles from './AppSidebar.module.css'
@@ -42,8 +45,17 @@ export default function AppSidebar({
   onToggleCollapse,
   onCloseMobile,
 }: AppSidebarProps) {
-  const { user } = useAuth()
+  const { user, logout } = useAuth()
+  const toast = useToast()
   const fullName = user ? `${user.firstName} ${user.lastName}` : 'Account'
+
+  async function handleLogout() {
+    try {
+      await logout()
+    } catch {
+      toast.error('Could not sign you out. Please try again.')
+    }
+  }
 
   return (
     <>
@@ -92,6 +104,13 @@ export default function AppSidebar({
             </NavLink>
           ))}
         </nav>
+
+        <div className={styles.footerActions}>
+          <ThemeToggle />
+          <IconButton label="Log out" onClick={handleLogout}>
+            <LogOut size={18} aria-hidden="true" />
+          </IconButton>
+        </div>
 
         <NavLink to="/profile" className={styles.profile} aria-label="My profile">
           <Avatar name={fullName} />

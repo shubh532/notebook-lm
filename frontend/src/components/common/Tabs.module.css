@@ -3,7 +3,7 @@
   max-width: 100%;
   padding: var(--space-1);
   gap: var(--space-1);
-  background: var(--color-bg);
+  background: var(--color-surface-raised);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-md);
   overflow-x: auto;
@@ -23,7 +23,7 @@
   align-items: center;
   justify-content: center;
   gap: var(--space-2);
-  padding: var(--space-2) var(--space-4);
+  padding: 0.4rem var(--space-4);
   background: transparent;
   border: none;
   border-radius: var(--radius-sm);
@@ -36,11 +36,13 @@
 }
 
 .tab:hover {
+  background: var(--color-surface-hover);
   color: var(--color-text);
 }
 
 .active,
 .active:hover {
   background: var(--color-accent-soft);
-  color: var(--color-accent);
+  color: var(--color-accent-strong);
+  box-shadow: inset 0 0 0 1px rgba(0, 184, 135, 0.22);
 }
