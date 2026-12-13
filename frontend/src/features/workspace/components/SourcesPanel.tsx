@@ -1,8 +1,7 @@
 import { useState } from 'react'
-import { FolderOpen, PanelLeftClose, Plus, X } from 'lucide-react'
+import { FolderOpen, Plus } from 'lucide-react'
 import ConfirmDialog from '../../../components/common/ConfirmDialog'
 import EmptyState from '../../../components/common/EmptyState'
-import IconButton from '../../../components/common/IconButton'
 import { useToast } from '../../../components/common/useToast'
 import { Button } from '../../../components/ui'
 import type { NotebookResource } from '../types/workspace.types'
@@ -19,8 +18,6 @@ type SourcesPanelProps = {
   onRename: (id: string, title: string) => void
   onRemove: (id: string) => void
   onAddSources: () => void
-  onCollapse: () => void
-  onClose: () => void
 }
 
 export default function SourcesPanel({
@@ -32,8 +29,6 @@ export default function SourcesPanel({
   onRename,
   onRemove,
   onAddSources,
-  onCollapse,
-  onClose,
 }: SourcesPanelProps) {
   const toast = useToast()
   const [renameTarget, setRenameTarget] = useState<NotebookResource | null>(null)
@@ -50,18 +45,6 @@ export default function SourcesPanel({
 
   return (
     <div className={styles.panel}>
-      <header className={styles.header}>
-        <h2 className={styles.title}>
-          Sources <span className={styles.count}>({resources.length})</span>
-        </h2>
-        <IconButton label="Collapse sources panel" className={styles.collapse} onClick={onCollapse}>
-          <PanelLeftClose size={18} aria-hidden="true" />
-        </IconButton>
-        <IconButton label="Close sources" className={styles.close} onClick={onClose}>
-          <X size={18} aria-hidden="true" />
-        </IconButton>
-      </header>
-
       <div className={styles.add}>
         <Button variant="ghost" fullWidth onClick={onAddSources}>
           <Plus size={16} aria-hidden="true" />

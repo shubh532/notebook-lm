@@ -19,7 +19,8 @@ import MobileNav from '../components/MobileNav'
 import type { MobileSection } from '../components/MobileNav'
 import NotebookHeader from '../components/NotebookHeader'
 import ResourcePreview from '../components/ResourcePreview'
-import SourcesPanel from '../components/SourcesPanel'
+import LeftPanel from '../components/LeftPanel'
+import type { LeftTab } from '../components/LeftPanel'
 import StudioPanel from '../components/StudioPanel'
 import type { StudioTab } from '../components/StudioPanel'
 import WebSearchPanel from '../components/WebSearchPanel'
@@ -46,7 +47,7 @@ function Workspace({ notebook }: { notebook: Notebook }) {
   const toast = useToast()
   const { update, toggleStar } = useNotebooks()
   const data = useWorkspaceData(notebook)
-  const chat = useChat(notebook, data.contextResources)
+  const chat = useChat(notebook)
   const webSearch = useWebSearch()
 
   const [centerTab, setCenterTab] = useState<CenterTab>('chat')
@@ -54,6 +55,7 @@ function Workspace({ notebook }: { notebook: Notebook }) {
   const [leftCollapsed, setLeftCollapsed] = useState(false)
   const [rightCollapsed, setRightCollapsed] = useState(false)
   const [studioTab, setStudioTab] = useState<StudioTab>('notes')
+  const [leftTab, setLeftTab] = useState<LeftTab>('conversations')
   const [draft, setDraft] = useState<NoteDraft | null>(null)
   const [draftKey, setDraftKey] = useState(0)
   const [addOpen, setAddOpen] = useState(false)
@@ -77,6 +79,11 @@ function Workspace({ notebook }: { notebook: Notebook }) {
     document.addEventListener('keydown', handleEscape)
     return () => document.removeEventListener('keydown', handleEscape)
   }, [drawer])
+
+  const openSources = useCallback(() => {
+    setLeftTab('sources')
+    setDrawer('sources')
+  }, [])
 
   const openStudio = useCallback(() => {
     setRightCollapsed(false)
@@ -205,7 +212,7 @@ function Workspace({ notebook }: { notebook: Notebook }) {
   }
 
   async function handleClearConversation() {
-    chat.clear()
+    await chat.clear()
     toast.success('Conversation cleared')
     setClearOpen(false)
   }
@@ -227,20 +234,29 @@ function Workspace({ notebook }: { notebook: Notebook }) {
 
         <aside
           className={cx(styles.side, styles.left, leftCollapsed && styles.collapsed, drawer === 'sources' && styles.open)}
-          aria-label="Sources"
+          aria-label="Library"
         >
           <IconButton label="Expand sources panel" className={styles.rail} onClick={() => setLeftCollapsed(false)}>
             <PanelLeftOpen size={18} aria-hidden="true" />
           </IconButton>
           <div className={styles.panelContent}>
-            <SourcesPanel
+            <LeftPanel
+              tab={leftTab}
+              onTabChange={setLeftTab}
+              conversations={chat.conversations}
+              activeConversationId={chat.activeId}
+              conversationsBusy={chat.sending || chat.status === 'loading'}
+              onSelectConversation={chat.select}
+              onNewConversation={chat.newChat}
+              onRenameConversation={chat.rename}
+              onDeleteConversation={chat.remove}
               resources={data.resources}
               selectedCount={data.contextResources.length}
-              onToggle={(resource) => data.toggleResource(resource.id)}
+              onToggleResource={(resource) => data.toggleResource(resource.id)}
               onSetAllSelected={data.setAllSelected}
-              onPreview={(resource) => openPreview(resource)}
-              onRename={data.renameResource}
-              onRemove={data.removeResource}
+              onPreviewResource={(resource) => openPreview(resource)}
+              onRenameResource={data.renameResource}
+              onRemoveResource={data.removeResource}
               onAddSources={() => setAddOpen(true)}
               onCollapse={() => setLeftCollapsed(true)}
               onClose={() => setDrawer(null)}
@@ -251,16 +267,18 @@ function Workspace({ notebook }: { notebook: Notebook }) {
         <main className={styles.center}>
           <CenterHeader
             tab={centerTab}
-            onTabChange={setCenterTab}
+            onBack={() => setCenterTab('chat')}
             hasMessages={chat.messages.length > 0}
             onClear={() => setClearOpen(true)}
-            onOpenSources={() => setDrawer('sources')}
+            onOpenSources={openSources}
             onOpenStudio={openStudio}
           />
           {centerTab === 'chat' ? (
             <ChatPanel
               messages={chat.messages}
-              thinking={chat.thinking}
+              status={chat.status}
+              sending={chat.sending}
+              onRetry={chat.reload}
               selectedCount={data.contextResources.length}
               onSend={chat.send}
               onRegenerate={chat.regenerate}
@@ -269,7 +287,7 @@ function Workspace({ notebook }: { notebook: Notebook }) {
               onOpenCitation={handleOpenCitation}
               onAttachSource={() => setAddOpen(true)}
               onOpenWebSearch={() => setCenterTab('web')}
-              onOpenSources={() => setDrawer('sources')}
+              onOpenSources={openSources}
             />
           ) : (
             <WebSearchPanel

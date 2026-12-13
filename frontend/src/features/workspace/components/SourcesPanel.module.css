@@ -5,31 +5,6 @@
   min-height: 0;
 }
 
-.header {
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
-  padding: var(--space-3) var(--space-4);
-  min-height: 3.25rem;
-  border-bottom: 1px solid var(--color-border);
-}
-
-.title {
-  flex: 1;
-  font-size: var(--text-base);
-  font-weight: 700;
-  letter-spacing: -0.01em;
-}
-
-.count {
-  color: var(--color-text-muted);
-  font-weight: 500;
-}
-
-.close {
-  display: none;
-}
-
 .add {
   padding: var(--space-3) var(--space-4) var(--space-2);
 }
@@ -82,12 +57,3 @@
   overflow-y: auto;
 }
 
-@media (max-width: 1099px) {
-  .collapse {
-    display: none;
-  }
-
-  .close {
-    display: inline-flex;
-  }
-}

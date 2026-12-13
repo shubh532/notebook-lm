@@ -1,41 +1,43 @@
-import { FolderOpen, Globe, MessageSquare, MessageSquareX, NotebookPen } from 'lucide-react'
+import { ArrowLeft, FolderOpen, MessageSquareX, NotebookPen } from 'lucide-react'
 import IconButton from '../../../components/common/IconButton'
-import Tabs from '../../../components/common/Tabs'
+import { cx } from '../../../components/ui/cx'
 import styles from './CenterHeader.module.css'
 
 export type CenterTab = 'chat' | 'web'
 
 type CenterHeaderProps = {
   tab: CenterTab
-  onTabChange: (tab: CenterTab) => void
+  onBack: () => void
   hasMessages: boolean
   onClear: () => void
   onOpenSources: () => void
   onOpenStudio: () => void
 }
 
-const TABS = [
-  { value: 'chat' as const, label: 'Chat', icon: <MessageSquare size={15} aria-hidden="true" /> },
-  { value: 'web' as const, label: 'Web search', icon: <Globe size={15} aria-hidden="true" /> },
-]
-
 export default function CenterHeader({
   tab,
-  onTabChange,
+  onBack,
   hasMessages,
   onClear,
   onOpenSources,
   onOpenStudio,
 }: CenterHeaderProps) {
   return (
-    <div className={styles.header}>
-      <div className={styles.drawerButtons}>
-        <IconButton label="Open sources" onClick={onOpenSources}>
-          <FolderOpen size={18} aria-hidden="true" />
-        </IconButton>
-      </div>
+    <div className={cx(styles.header, tab === 'chat' && styles.chat, tab === 'chat' && !hasMessages && styles.idle)}>
+      <div className={styles.lead}>
+        <div className={styles.drawerButtons}>
+          <IconButton label="Open sources" onClick={onOpenSources}>
+            <FolderOpen size={18} aria-hidden="true" />
+          </IconButton>
+        </div>
 
-      <Tabs items={TABS} value={tab} onChange={onTabChange} label="Workspace view" />
+        {tab === 'web' && (
+          <IconButton label="Back to chat" onClick={onBack}>
+            <ArrowLeft size={18} aria-hidden="true" />
+          </IconButton>
+        )}
+        {tab === 'web' && <h1 className={styles.title}>Web search</h1>}
+      </div>
 
       <div className={styles.actions}>
         {tab === 'chat' && hasMessages && (

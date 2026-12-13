@@ -1,0 +1,44 @@
+.panel {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-3) var(--space-4);
+  min-height: 3.25rem;
+}
+
+.title {
+  flex: 1;
+  font-size: var(--text-base);
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+.close {
+  display: none;
+}
+
+.tabs {
+  padding: var(--space-3) var(--space-4);
+}
+
+.body {
+  flex: 1;
+  min-height: 0;
+}
+
+@media (max-width: 1099px) {
+  .collapse {
+    display: none;
+  }
+
+  .close {
+    display: inline-flex;
+  }
+}

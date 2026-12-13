@@ -1,100 +1,215 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
+import {
+  clearMessages,
+  createConversation,
+  deleteConversation,
+  fetchConversations,
+  fetchMessages,
+  renameConversation,
+  sendMessage,
+} from '../../../api/chat'
+import type { ConversationDto, MessageDto } from '../../../api/chat'
+import { useToast } from '../../../components/common/useToast'
 import type { Notebook } from '../../notebooks/types'
-import { buildAiAnswer } from '../data/mockAiResponses'
-import { loadSession, patchSession } from '../data/workspaceSession'
-import type { ChatFeedback, ChatMessage, NotebookResource } from '../types/workspace.types'
+import type { ChatMessage } from '../types/workspace.types'
 
-const MIN_DELAY_MS = 900
-const EXTRA_DELAY_MS = 600
+export type ChatStatus = 'loading' | 'ready' | 'error'
 
-const FAILURE_TEXT = 'Sorry, something went wrong while generating a response. Please try again.'
+function storageKey(notebookId: string): string {
+  return `notebook-lm:active-conversation:${notebookId}`
+}
 
-function createMessage(role: ChatMessage['role'], content: string, extra?: Partial<ChatMessage>): ChatMessage {
-  return {
-    id: crypto.randomUUID(),
-    role,
-    content,
-    createdAt: new Date().toISOString(),
-    citations: [],
-    feedback: null,
-    ...extra,
+function readActive(notebookId: string): string | null {
+  try {
+    return localStorage.getItem(storageKey(notebookId))
+  } catch {
+    return null
   }
 }
 
-export function useChat(notebook: Notebook, contextResources: NotebookResource[]) {
-  const [messages, setMessages] = useState<ChatMessage[]>(() => loadSession(notebook).messages)
-  const [thinking, setThinking] = useState(false)
-  const timer = useRef<ReturnType<typeof setTimeout> | null>(null)
-  const variants = useRef(new Map<string, number>())
+function writeActive(notebookId: string, id: string | null): void {
+  try {
+    if (id) localStorage.setItem(storageKey(notebookId), id)
+    else localStorage.removeItem(storageKey(notebookId))
+  } catch {
+    return
+  }
+}
+
+function toChatMessage(dto: MessageDto): ChatMessage | null {
+  if (dto.role === 'SYSTEM') return null
+  return {
+    id: dto.id,
+    role: dto.role === 'USER' ? 'user' : 'assistant',
+    content: dto.content,
+    createdAt: dto.createdAt,
+    citations: [],
+    feedback: null,
+  }
+}
+
+function toChatMessages(dtos: MessageDto[]): ChatMessage[] {
+  return dtos.map(toChatMessage).filter((message): message is ChatMessage => message !== null)
+}
+
+export function useChat(notebook: Notebook) {
+  const toast = useToast()
+  const notebookId = notebook.id
+  const [conversations, setConversations] = useState<ConversationDto[]>([])
+  const [activeId, setActiveId] = useState<string | null>(null)
+  const [messages, setMessages] = useState<ChatMessage[]>([])
+  const [status, setStatus] = useState<ChatStatus>('loading')
+  const [sending, setSending] = useState(false)
+  const [reloadKey, setReloadKey] = useState(0)
+  const ticket = useRef(0)
 
   useEffect(() => {
-    patchSession(notebook.id, { messages })
-  }, [notebook.id, messages])
+    let cancelled = false
+    ticket.current += 1
 
-  useEffect(
-    () => () => {
-      if (timer.current) clearTimeout(timer.current)
+    async function load() {
+      setStatus('loading')
+      try {
+        const list = await fetchConversations(notebookId)
+        const remembered = readActive(notebookId)
+        const initial = list.find((item) => item.id === remembered) ?? list[0] ?? null
+        const loaded = initial ? toChatMessages(await fetchMessages(notebookId, initial.id)) : []
+        if (cancelled) return
+        setConversations(list)
+        setActiveId(initial?.id ?? null)
+        setMessages(loaded)
+        setStatus('ready')
+      } catch {
+        if (!cancelled) setStatus('error')
+      }
+    }
+
+    load()
+    return () => {
+      cancelled = true
+    }
+  }, [notebookId, reloadKey])
+
+  const reload = useCallback(() => setReloadKey((key) => key + 1), [])
+
+  const activate = useCallback(
+    async (id: string) => {
+      const current = ++ticket.current
+      setActiveId(id)
+      writeActive(notebookId, id)
+      setMessages([])
+      setStatus('loading')
+      try {
+        const loaded = toChatMessages(await fetchMessages(notebookId, id))
+        if (current !== ticket.current) return
+        setMessages(loaded)
+        setStatus('ready')
+      } catch {
+        if (current === ticket.current) setStatus('error')
+      }
     },
-    [],
+    [notebookId],
   )
 
-  const respond = useCallback(
-    (question: string, variant: number, replaceId?: string) => {
-      setThinking(true)
-      const delay = MIN_DELAY_MS + Math.random() * EXTRA_DELAY_MS
+  const startDraft = useCallback(() => {
+    ticket.current += 1
+    setActiveId(null)
+    writeActive(notebookId, null)
+    setMessages([])
+    setStatus('ready')
+  }, [notebookId])
 
-      timer.current = setTimeout(() => {
-        try {
-          const answer = buildAiAnswer(question, contextResources, variant)
-          const reply = createMessage('assistant', answer.content, {
-            id: replaceId ?? crypto.randomUUID(),
-            citations: answer.citations,
-          })
-          setMessages((current) =>
-            replaceId
-              ? current.map((message) => (message.id === replaceId ? reply : message))
-              : [...current, reply],
-          )
-        } catch {
-          setMessages((current) => [...current, createMessage('assistant', FAILURE_TEXT)])
-        } finally {
-          setThinking(false)
-          timer.current = null
-        }
-      }, delay)
+  const select = useCallback(
+    (id: string) => {
+      if (id === activeId || sending) return
+      void activate(id)
     },
-    [contextResources],
+    [activeId, sending, activate],
   )
+
+  const newChat = useCallback(() => {
+    if (sending || activeId === null) return
+    if (status === 'ready' && messages.length === 0) return
+    startDraft()
+  }, [sending, activeId, status, messages.length, startDraft])
+
+  const refreshConversations = useCallback(async () => {
+    try {
+      setConversations(await fetchConversations(notebookId))
+    } catch {
+      return
+    }
+  }, [notebookId])
 
   const send = useCallback(
-    (text: string): boolean => {
+    async (text: string): Promise<boolean> => {
       const trimmed = text.trim()
-      if (!trimmed || thinking) return false
-      setMessages((current) => [...current, createMessage('user', trimmed)])
-      respond(trimmed, 0)
-      return true
+      if (!trimmed || sending || status !== 'ready') return false
+
+      setSending(true)
+      try {
+        let conversationId = activeId
+        if (!conversationId) {
+          const created = await createConversation(notebookId)
+          conversationId = created.id
+          setConversations((current) => [created, ...current])
+          setActiveId(created.id)
+          writeActive(notebookId, created.id)
+        }
+        const saved = toChatMessage(await sendMessage(notebookId, conversationId, trimmed))
+        if (saved) setMessages((current) => [...current, saved])
+        await refreshConversations()
+        return true
+      } catch (error) {
+        toast.error(error instanceof Error ? error.message : 'Could not send your message')
+        return false
+      } finally {
+        setSending(false)
+      }
     },
-    [thinking, respond],
+    [notebookId, activeId, sending, status, toast, refreshConversations],
   )
 
-  const regenerate = useCallback(
-    (messageId: string) => {
-      if (thinking) return
-      const index = messages.findIndex((message) => message.id === messageId)
-      const question = messages
-        .slice(0, index)
-        .reverse()
-        .find((message) => message.role === 'user')?.content
-      if (index === -1 || !question) return
-
-      const next = (variants.current.get(messageId) ?? 0) + 1
-      variants.current.set(messageId, next)
-      respond(question, next, messageId)
+  const rename = useCallback(
+    async (id: string, title: string) => {
+      try {
+        const updated = await renameConversation(notebookId, id, title)
+        setConversations((current) => current.map((item) => (item.id === id ? updated : item)))
+      } catch (error) {
+        throw error instanceof Error ? error : new Error('Could not rename the conversation')
+      }
     },
-    [thinking, messages, respond],
+    [notebookId],
   )
 
-  const setFeedback = useCallback((messageId: string, feedback: ChatFeedback) => {
+  const remove = useCallback(
+    async (id: string) => {
+      try {
+        await deleteConversation(notebookId, id)
+      } catch (error) {
+        throw error instanceof Error ? error : new Error('Could not delete the conversation')
+      }
+      const remaining = conversations.filter((item) => item.id !== id)
+      setConversations(remaining)
+      if (id !== activeId) return
+      if (remaining[0]) await activate(remaining[0].id)
+      else startDraft()
+    },
+    [notebookId, conversations, activeId, activate, startDraft],
+  )
+
+  const clear = useCallback(async () => {
+    try {
+      if (activeId) await clearMessages(notebookId, activeId)
+      setMessages([])
+    } catch (error) {
+      throw error instanceof Error ? error : new Error('Could not clear the conversation')
+    }
+  }, [notebookId, activeId])
+
+  const regenerate = useCallback((_messageId: string) => undefined, [])
+
+  const setFeedback = useCallback((messageId: string, feedback: 'like' | 'dislike') => {
     setMessages((current) =>
       current.map((message) =>
         message.id === messageId
@@ -104,13 +219,20 @@ export function useChat(notebook: Notebook, contextResources: NotebookResource[]
     )
   }, [])
 
-  const clear = useCallback(() => {
-    if (timer.current) clearTimeout(timer.current)
-    timer.current = null
-    variants.current.clear()
-    setThinking(false)
-    setMessages([])
-  }, [])
-
-  return { messages, thinking, send, regenerate, setFeedback, clear }
+  return {
+    conversations,
+    activeId,
+    messages,
+    status,
+    sending,
+    reload,
+    select,
+    newChat,
+    send,
+    rename,
+    remove,
+    clear,
+    regenerate,
+    setFeedback,
+  }
 }

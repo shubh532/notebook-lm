@@ -1,17 +1,22 @@
 import { useEffect, useRef } from 'react'
+import { CircleAlert } from 'lucide-react'
+import EmptyState from '../../../components/common/EmptyState'
 import { useToast } from '../../../components/common/useToast'
+import { Button } from '../../../components/ui'
+import type { ChatStatus } from '../hooks/useChat'
 import type { ChatFeedback, ChatMessage as ChatMessageModel } from '../types/workspace.types'
 import ChatComposer from './ChatComposer'
 import ChatEmptyState from './ChatEmptyState'
 import ChatMessage from './ChatMessage'
-import ThinkingIndicator from './ThinkingIndicator'
 import styles from './ChatPanel.module.css'
 
 type ChatPanelProps = {
   messages: ChatMessageModel[]
-  thinking: boolean
+  status: ChatStatus
+  sending: boolean
   selectedCount: number
-  onSend: (text: string) => boolean
+  onSend: (text: string) => Promise<boolean>
+  onRetry: () => void
   onRegenerate: (messageId: string) => void
   onFeedback: (messageId: string, feedback: ChatFeedback) => void
   onSaveAsNote: (messageId: string) => void
@@ -23,9 +28,11 @@ type ChatPanelProps = {
 
 export default function ChatPanel({
   messages,
-  thinking,
+  status,
+  sending,
   selectedCount,
   onSend,
+  onRetry,
   onRegenerate,
   onFeedback,
   onSaveAsNote,
@@ -40,7 +47,7 @@ export default function ChatPanel({
   useEffect(() => {
     const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
     endRef.current?.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'end' })
-  }, [messages.length, thinking])
+  }, [messages.length, status])
 
   async function handleCopy(message: ChatMessageModel) {
     try {
@@ -56,7 +63,18 @@ export default function ChatPanel({
   return (
     <div className={styles.panel}>
       <div className={styles.scroll}>
-        {messages.length === 0 && !thinking ? (
+        {status === 'loading' ? (
+          <p className={styles.status} aria-busy="true">
+            Loading conversation…
+          </p>
+        ) : status === 'error' ? (
+          <EmptyState
+            icon={<CircleAlert size={26} />}
+            title="We couldn't load this conversation"
+            description="Something went wrong while loading your messages."
+            action={<Button onClick={onRetry}>Try again</Button>}
+          />
+        ) : messages.length === 0 ? (
           <ChatEmptyState selectedCount={selectedCount} onSelectPrompt={onSend} />
         ) : (
           <div className={styles.thread}>
@@ -64,7 +82,7 @@ export default function ChatPanel({
               <ChatMessage
                 key={message.id}
                 message={message}
-                canRegenerate={message.id === lastAssistantId && !thinking}
+                canRegenerate={message.id === lastAssistantId && !sending}
                 onCopy={handleCopy}
                 onRegenerate={(target) => onRegenerate(target.id)}
                 onFeedback={(target, feedback) => onFeedback(target.id, feedback)}
@@ -72,7 +90,6 @@ export default function ChatPanel({
                 onOpenCitation={onOpenCitation}
               />
             ))}
-            {thinking && <ThinkingIndicator />}
             <div ref={endRef} />
           </div>
         )}
@@ -81,7 +98,7 @@ export default function ChatPanel({
       <div className={styles.composerWrap}>
         <ChatComposer
           selectedCount={selectedCount}
-          busy={thinking}
+          busy={sending || status !== 'ready'}
           onSend={onSend}
           onAttachSource={onAttachSource}
           onOpenWebSearch={onOpenWebSearch}

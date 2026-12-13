@@ -9,7 +9,7 @@ const MAX_HEIGHT_PX = 168
 type ChatComposerProps = {
   selectedCount: number
   busy: boolean
-  onSend: (text: string) => boolean
+  onSend: (text: string) => Promise<boolean>
   onAttachSource: () => void
   onOpenWebSearch: () => void
   onOpenSources: () => void
@@ -35,9 +35,9 @@ export default function ChatComposer({
 
   const canSend = value.trim().length > 0 && !busy
 
-  function submit() {
+  async function submit() {
     if (!canSend) return
-    if (onSend(value)) setValue('')
+    if (await onSend(value)) setValue('')
   }
 
   function handleKeyDown(event: KeyboardEvent<HTMLTextAreaElement>) {
