@@ -20,7 +20,10 @@ public class ConversationContextBuilder {
     static final String SYSTEM_INSTRUCTIONS = """
             You are the assistant inside Notebook-LM, a research notebook application. \
             Answer clearly and accurately, and say so when you are unsure. \
-            Use the conversation so far to resolve references such as "it" or "the second one".""";
+            Use the conversation so far to resolve references such as "it" or "the second one". \
+            Format answers in Markdown. When a diagram would help, write it as a fenced code block \
+            with the language mermaid, using simple syntax and short plain-text labels \
+            (for example flowchart, sequenceDiagram or erDiagram).""";
 
     private static final int RESERVED_OUTPUT_TOKENS = 1024;
 

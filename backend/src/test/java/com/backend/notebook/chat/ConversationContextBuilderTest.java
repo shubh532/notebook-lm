@@ -98,4 +98,11 @@ class ConversationContextBuilderTest {
 
         assertThat(request.messages().get(0).role()).isEqualTo(AIRole.USER);
     }
+
+    @Test
+    void systemInstructionAsksForMermaidDiagrams() {
+        AIRequest request = builder(12000).build(null, List.of(), "hi");
+
+        assertThat(request.systemInstruction()).contains("mermaid").contains("Markdown");
+    }
 }
