@@ -10,9 +10,21 @@ spring:
     username: ${DB_USERNAME}
     password: ${DB_PASSWORD}
 
+  ai:
+    model:
+      chat: google-genai
+    google:
+      genai:
+        api-key: ${GEMINI_API_KEY}
+
+  flyway:
+    enabled: true
+    baseline-on-migrate: true
+    baseline-version: 1
+
   jpa:
     hibernate:
-      ddl-auto: update
+      ddl-auto: validate
     show-sql: false
     properties:
       hibernate:
@@ -35,3 +47,13 @@ app:
   notebook:
     trash-retention: 7d
     trash-purge-cron: "0 0 3 * * *"
+
+  ai:
+    provider: gemini
+    model: ${AI_MODEL:${GEMINI_MODEL:gemini-2.5-flash}}
+    timeout-seconds: 60
+    conversation:
+      recent-message-count: 20
+      summary-threshold: 20
+      max-summary-tokens: 1500
+      max-context-tokens: 12000

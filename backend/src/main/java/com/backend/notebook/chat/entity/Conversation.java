@@ -39,4 +39,17 @@ public class Conversation {
     @Column(name = "updated_at", nullable = false)
     private Instant updatedAt;
 
+    @Column(name = "summary", columnDefinition = "TEXT")
+    private String summary;
+
+    @Column(name = "summary_updated_at")
+    private Instant summaryUpdatedAt;
+
+    @Column(name = "summarized_message_id")
+    private UUID summarizedMessageId;
+
+    @Builder.Default
+    @Column(name = "summary_version", nullable = false)
+    private int summaryVersion = 0;
+
 }

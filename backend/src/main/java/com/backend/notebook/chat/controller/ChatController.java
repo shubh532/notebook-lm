@@ -2,6 +2,7 @@ package com.backend.notebook.chat.controller;
 
 import com.backend.notebook.chat.dto.ConversationResponse;
 import com.backend.notebook.chat.dto.CreateConversationRequest;
+import com.backend.notebook.chat.dto.MessagePageResponse;
 import com.backend.notebook.chat.dto.MessageResponse;
 import com.backend.notebook.chat.dto.RenameConversationRequest;
 import com.backend.notebook.chat.dto.SendMessageRequest;
@@ -63,12 +64,14 @@ public class ChatController {
     }
 
     @GetMapping("/{conversationId}/messages")
-    public List<MessageResponse> listMessages(
+    public MessagePageResponse listMessages(
             @AuthenticationPrincipal Jwt jwt,
             @PathVariable UUID notebookId,
-            @PathVariable UUID conversationId
+            @PathVariable UUID conversationId,
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "50") int size
     ) {
-        return chatService.listMessages(userId(jwt), notebookId, conversationId);
+        return chatService.listMessages(userId(jwt), notebookId, conversationId, page, size);
     }
 
     @PostMapping("/{conversationId}/messages")

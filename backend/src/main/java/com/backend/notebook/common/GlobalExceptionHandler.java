@@ -1,5 +1,6 @@
 package com.backend.notebook.common;
 
+import com.backend.notebook.ai.exception.AIProviderException;
 import com.backend.notebook.auth.exception.EmailAlreadyUsedException;
 import com.backend.notebook.auth.exception.InvalidCredentialsException;
 import com.backend.notebook.auth.exception.InvalidRefreshTokenException;
@@ -72,6 +73,20 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(ChatOperationException.class)
     public ProblemDetail handleChatOperation(ChatOperationException ex) {
         return ProblemDetail.forStatusAndDetail(HttpStatus.INTERNAL_SERVER_ERROR, ex.getMessage());
+    }
+
+    @ExceptionHandler(AIProviderException.class)
+    public ProblemDetail handleAiProvider(AIProviderException ex) {
+        return switch (ex.getKind()) {
+            case RATE_LIMITED -> ProblemDetail.forStatusAndDetail(
+                    HttpStatus.TOO_MANY_REQUESTS, "The assistant is busy right now. Please try again shortly.");
+            case TIMEOUT -> ProblemDetail.forStatusAndDetail(
+                    HttpStatus.GATEWAY_TIMEOUT, "The assistant took too long to respond. Please try again.");
+            case UNAVAILABLE -> ProblemDetail.forStatusAndDetail(
+                    HttpStatus.SERVICE_UNAVAILABLE, "The assistant is temporarily unavailable. Please try again.");
+            case INVALID_RESPONSE -> ProblemDetail.forStatusAndDetail(
+                    HttpStatus.BAD_GATEWAY, "The assistant could not produce a response. Please try again.");
+        };
     }
 
     @ExceptionHandler(MethodArgumentTypeMismatchException.class)
