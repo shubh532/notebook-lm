@@ -89,11 +89,11 @@
   --color-text-muted: #a1a1aa;
   --color-text-on-accent: #0a0a0a;
 
-  --color-accent: #8b7cff;
-  --color-accent-hover: #9c8fff;
-  --color-accent-active: #7b6bf0;
-  --color-accent-soft: rgb(139 124 255 / 0.12);
-  --color-accent-strong: #a79eff;
+  --color-accent: #e4e4e7;
+  --color-accent-hover: #fafafa;
+  --color-accent-active: #d4d4d8;
+  --color-accent-soft: rgb(255 255 255 / 0.08);
+  --color-accent-strong: #fafafa;
 
   --color-danger: #f87171;
   --color-danger-soft: rgb(248 113 113 / 0.12);
@@ -102,7 +102,7 @@
   --color-info: #60a5fa;
   --color-info-soft: rgb(96 165 250 / 0.12);
 
-  --focus-ring: 0 0 0 3px rgb(139 124 255 / 0.35);
+  --focus-ring: 0 0 0 3px rgb(228 228 231 / 0.35);
 
   --shadow-card: none;
   --shadow-card-hover: none;

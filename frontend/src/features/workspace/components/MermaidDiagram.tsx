@@ -14,6 +14,44 @@ type RenderState =
 
 type View = 'diagram' | 'code'
 
+const LIGHT_COLORS = {
+  background: '#ffffff',
+  primaryColor: '#dbeafe',
+  primaryBorderColor: '#3b82f6',
+  primaryTextColor: '#1e293b',
+  secondaryColor: '#dcfce7',
+  tertiaryColor: '#f1f5f9',
+  lineColor: '#475569',
+  textColor: '#1e293b',
+  mainBkg: '#dbeafe',
+  nodeBorder: '#3b82f6',
+  clusterBkg: '#f8fafc',
+  clusterBorder: '#cbd5e1',
+  edgeLabelBackground: '#ffffff',
+  noteBkgColor: '#fef9c3',
+  noteTextColor: '#1e293b',
+  noteBorderColor: '#eab308',
+}
+
+const DARK_COLORS = {
+  background: '#000000',
+  primaryColor: '#14152b',
+  primaryBorderColor: '#8b7cff',
+  primaryTextColor: '#ececff',
+  secondaryColor: '#0f1f17',
+  tertiaryColor: '#0a0a0a',
+  lineColor: '#b8b4f5',
+  textColor: '#ececff',
+  mainBkg: '#14152b',
+  nodeBorder: '#8b7cff',
+  clusterBkg: '#0a0a0f',
+  clusterBorder: '#3b3566',
+  edgeLabelBackground: '#000000',
+  noteBkgColor: '#1a1608',
+  noteTextColor: '#fde68a',
+  noteBorderColor: '#ca8a04',
+}
+
 const DIAGRAM_FONT = "ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif"
 
 function isDarkTheme(): boolean {
@@ -50,9 +88,9 @@ export default function MermaidDiagram({ source }: MermaidDiagramProps) {
         mermaid.initialize({
           startOnLoad: false,
           securityLevel: 'strict',
-          theme: dark ? 'dark' : 'default',
+          theme: 'base',
           fontFamily: DIAGRAM_FONT,
-          themeVariables: { fontFamily: DIAGRAM_FONT, fontSize: '13px' },
+          themeVariables: { fontFamily: DIAGRAM_FONT, fontSize: '13px', ...(dark ? DARK_COLORS : LIGHT_COLORS) },
           flowchart: { nodeSpacing: 28, rankSpacing: 32, padding: 8, diagramPadding: 4 },
           sequence: { diagramMarginX: 8, diagramMarginY: 8, messageMargin: 28 },
         })
