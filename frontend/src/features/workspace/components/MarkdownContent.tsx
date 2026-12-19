@@ -4,6 +4,7 @@ import ReactMarkdown from 'react-markdown'
 import rehypeHighlight from 'rehype-highlight'
 import remarkGfm from 'remark-gfm'
 import { Check, Copy } from 'lucide-react'
+import MermaidDiagram from './MermaidDiagram'
 import styles from './MarkdownContent.module.css'
 
 type MarkdownContentProps = {
@@ -37,6 +38,10 @@ function CodeBlock({ children }: ComponentPropsWithoutRef<'pre'>) {
     }
   }
 
+  if (language === 'mermaid') {
+    return <MermaidDiagram source={textOf(children).trim()} />
+  }
+
   return (
     <div className={styles.codeBlock}>
       <div className={styles.codeHeader}>
@@ -56,7 +61,7 @@ export default function MarkdownContent({ content }: MarkdownContentProps) {
     <div className={styles.markdown}>
       <ReactMarkdown
         remarkPlugins={[remarkGfm]}
-        rehypePlugins={[[rehypeHighlight, { detect: true }]]}
+        rehypePlugins={[[rehypeHighlight, { detect: true, plainText: ['mermaid'] }]]}
         components={{
           pre: CodeBlock,
           a: ({ children, href }) => (

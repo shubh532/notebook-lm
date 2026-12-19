@@ -62,7 +62,7 @@
   position: fixed;
   inset: var(--ws-header-height) 0 0;
   z-index: var(--z-overlay);
-  background: rgba(9, 9, 11, 0.45);
+  background: var(--color-overlay);
 }
 
 .panelContent {
