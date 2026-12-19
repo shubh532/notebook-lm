@@ -18,6 +18,18 @@ export type MessageDto = {
   createdAt: string
 }
 
+export type MessagePageDto = {
+  content: MessageDto[]
+  page: number
+  size: number
+  totalElements: number
+  totalPages: number
+  hasNext: boolean
+}
+
+const SEND_TIMEOUT_MS = 90_000
+export const HISTORY_PAGE_SIZE = 100
+
 function toChatError(error: unknown): ApiError {
   const apiError = toApiError(error)
   const [firstFieldError] = Object.values(apiError.fieldErrors)
@@ -50,9 +62,16 @@ export async function createConversation(notebookId: string): Promise<Conversati
   }
 }
 
-export async function fetchMessages(notebookId: string, conversationId: string): Promise<MessageDto[]> {
+export async function fetchMessages(
+  notebookId: string,
+  conversationId: string,
+  page = 0,
+  size = HISTORY_PAGE_SIZE,
+): Promise<MessagePageDto> {
   try {
-    const { data } = await api.get<MessageDto[]>(`${base(notebookId)}/${conversationId}/messages`)
+    const { data } = await api.get<MessagePageDto>(`${base(notebookId)}/${conversationId}/messages`, {
+      params: { page, size },
+    })
     return data
   } catch (error) {
     throw toChatError(error)
@@ -66,7 +85,11 @@ export async function sendMessage(
 ): Promise<MessageDto> {
   try {
     await ensureCsrf()
-    const { data } = await api.post<MessageDto>(`${base(notebookId)}/${conversationId}/messages`, { content })
+    const { data } = await api.post<MessageDto>(
+      `${base(notebookId)}/${conversationId}/messages`,
+      { content },
+      { timeout: SEND_TIMEOUT_MS },
+    )
     return data
   } catch (error) {
     throw toChatError(error)

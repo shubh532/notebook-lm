@@ -37,7 +37,9 @@ export default function ChatComposer({
 
   async function submit() {
     if (!canSend) return
-    if (await onSend(value)) setValue('')
+    const text = value
+    setValue('')
+    if (!(await onSend(text))) setValue((current) => current || text)
   }
 
   function handleKeyDown(event: KeyboardEvent<HTMLTextAreaElement>) {

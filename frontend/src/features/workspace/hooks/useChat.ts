@@ -9,9 +9,12 @@ import {
   sendMessage,
 } from '../../../api/chat'
 import type { ConversationDto, MessageDto } from '../../../api/chat'
+import { ApiError } from '../../../api/errors'
 import { useToast } from '../../../components/common/useToast'
 import type { Notebook } from '../../notebooks/types'
 import type { ChatMessage } from '../types/workspace.types'
+
+const ASSISTANT_FAILURE_STATUSES = [429, 502, 503, 504]
 
 export type ChatStatus = 'loading' | 'ready' | 'error'
 
@@ -73,7 +76,7 @@ export function useChat(notebook: Notebook) {
         const list = await fetchConversations(notebookId)
         const remembered = readActive(notebookId)
         const initial = list.find((item) => item.id === remembered) ?? list[0] ?? null
-        const loaded = initial ? toChatMessages(await fetchMessages(notebookId, initial.id)) : []
+        const loaded = initial ? toChatMessages((await fetchMessages(notebookId, initial.id)).content) : []
         if (cancelled) return
         setConversations(list)
         setActiveId(initial?.id ?? null)
@@ -100,7 +103,7 @@ export function useChat(notebook: Notebook) {
       setMessages([])
       setStatus('loading')
       try {
-        const loaded = toChatMessages(await fetchMessages(notebookId, id))
+        const loaded = toChatMessages((await fetchMessages(notebookId, id)).content)
         if (current !== ticket.current) return
         setMessages(loaded)
         setStatus('ready')
@@ -146,9 +149,22 @@ export function useChat(notebook: Notebook) {
       const trimmed = text.trim()
       if (!trimmed || sending || status !== 'ready') return false
 
+      const pendingId = `pending-${Date.now()}`
       setSending(true)
+      setMessages((current) => [
+        ...current,
+        {
+          id: pendingId,
+          role: 'user',
+          content: trimmed,
+          createdAt: new Date().toISOString(),
+          citations: [],
+          feedback: null,
+        },
+      ])
+
+      let conversationId = activeId
       try {
-        let conversationId = activeId
         if (!conversationId) {
           const created = await createConversation(notebookId)
           conversationId = created.id
@@ -156,11 +172,24 @@ export function useChat(notebook: Notebook) {
           setActiveId(created.id)
           writeActive(notebookId, created.id)
         }
-        const saved = toChatMessage(await sendMessage(notebookId, conversationId, trimmed))
-        if (saved) setMessages((current) => [...current, saved])
+        const reply = toChatMessage(await sendMessage(notebookId, conversationId, trimmed))
+        if (reply) setMessages((current) => [...current, reply])
         await refreshConversations()
         return true
       } catch (error) {
+        const apiError = error instanceof ApiError ? error : null
+        const saved = apiError?.status !== undefined && ASSISTANT_FAILURE_STATUSES.includes(apiError.status)
+        if (saved && conversationId) {
+          toast.error(`Your message was saved, but the assistant could not reply. ${apiError.message}`)
+          try {
+            setMessages(toChatMessages((await fetchMessages(notebookId, conversationId)).content))
+          } catch {
+            return true
+          }
+          await refreshConversations()
+          return true
+        }
+        setMessages((current) => current.filter((message) => message.id !== pendingId))
         toast.error(error instanceof Error ? error.message : 'Could not send your message')
         return false
       } finally {

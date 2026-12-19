@@ -8,6 +8,7 @@ import type { ChatFeedback, ChatMessage as ChatMessageModel } from '../types/wor
 import ChatComposer from './ChatComposer'
 import ChatEmptyState from './ChatEmptyState'
 import ChatMessage from './ChatMessage'
+import ThinkingIndicator from './ThinkingIndicator'
 import styles from './ChatPanel.module.css'
 
 type ChatPanelProps = {
@@ -47,7 +48,7 @@ export default function ChatPanel({
   useEffect(() => {
     const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
     endRef.current?.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'end' })
-  }, [messages.length, status])
+  }, [messages.length, status, sending])
 
   async function handleCopy(message: ChatMessageModel) {
     try {
@@ -90,6 +91,7 @@ export default function ChatPanel({
                 onOpenCitation={onOpenCitation}
               />
             ))}
+            {sending ? <ThinkingIndicator /> : null}
             <div ref={endRef} />
           </div>
         )}

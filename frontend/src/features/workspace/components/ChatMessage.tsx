@@ -3,6 +3,7 @@ import IconButton from '../../../components/common/IconButton'
 import { cx } from '../../../components/ui/cx'
 import { formatTime } from '../../../utils/format'
 import type { ChatFeedback, ChatMessage as ChatMessageModel } from '../types/workspace.types'
+import MarkdownContent from './MarkdownContent'
 import styles from './ChatMessage.module.css'
 
 type ChatMessageProps = {
@@ -13,56 +14,6 @@ type ChatMessageProps = {
   onFeedback: (message: ChatMessageModel, feedback: ChatFeedback) => void
   onSaveAsNote: (message: ChatMessageModel) => void
   onOpenCitation: (resourceId: string, page?: number) => void
-}
-
-type Block = { kind: 'paragraph'; text: string } | { kind: 'list'; items: string[] }
-
-function parseBlocks(content: string): Block[] {
-  const blocks: Block[] = []
-
-  for (const chunk of content.split(/\n{2,}/)) {
-    let list: string[] | null = null
-    const paragraph: string[] = []
-
-    for (const line of chunk.split('\n')) {
-      if (line.startsWith('- ')) {
-        list ??= []
-        list.push(line.slice(2))
-      } else {
-        if (list) {
-          blocks.push({ kind: 'list', items: list })
-          list = null
-        }
-        paragraph.push(line)
-      }
-    }
-
-    const text = paragraph.join('\n').trim()
-    if (text) blocks.push({ kind: 'paragraph', text })
-    if (list) blocks.push({ kind: 'list', items: list })
-  }
-
-  return blocks
-}
-
-function MessageContent({ content }: { content: string }) {
-  return (
-    <>
-      {parseBlocks(content).map((block, index) =>
-        block.kind === 'list' ? (
-          <ul key={index} className={styles.list}>
-            {block.items.map((item) => (
-              <li key={item}>{item}</li>
-            ))}
-          </ul>
-        ) : (
-          <p key={index} className={styles.paragraph}>
-            {block.text}
-          </p>
-        ),
-      )}
-    </>
-  )
 }
 
 export default function ChatMessage({
@@ -80,9 +31,6 @@ export default function ChatMessage({
         <div className={styles.userBubble}>
           <p className={styles.paragraph}>{message.content}</p>
         </div>
-        <time className={styles.time} dateTime={message.createdAt}>
-          {formatTime(message.createdAt)}
-        </time>
       </div>
     )
   }
@@ -100,7 +48,7 @@ export default function ChatMessage({
       </div>
 
       <div className={styles.assistantBubble}>
-        <MessageContent content={message.content} />
+        <MarkdownContent content={message.content} />
 
         {message.citations.length > 0 && (
           <div className={styles.citations} aria-label="Sources used">
